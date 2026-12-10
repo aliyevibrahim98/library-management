@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/001-create-books-table.yaml
+  - include:
+      file: db/changelog/002-create-members-table.yaml
+  - include:
+      file: db/changelog/003-create-loans-table.yaml

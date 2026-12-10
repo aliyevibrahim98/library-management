@@ -1,0 +1,53 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-books-table
+      author: library-management
+      changes:
+        - createTable:
+            tableName: books
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_books
+              - column:
+                  name: isbn
+                  type: varchar(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: title
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: author
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: total_copies
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: available_copies
+                  type: integer
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: books
+            columnNames: isbn
+            constraintName: uq_books_isbn
+        - sql:
+            sql: >
+              ALTER TABLE books
+              ADD CONSTRAINT chk_books_total_copies CHECK (total_copies >= 0),
+              ADD CONSTRAINT chk_books_available_copies CHECK (available_copies >= 0),
+              ADD CONSTRAINT chk_books_available_lte_total CHECK (available_copies <= total_copies)
+      rollback:
+        - dropTable:
+            tableName: books

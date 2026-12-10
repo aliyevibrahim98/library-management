@@ -1,0 +1,31 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: library-management
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/library_management
+    username: postgres
+    password: 12345
+    hikari:
+      connection-init-sql: SET lock_timeout = '5s'
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+  messages:
+    basename: messages
+    fallback-to-system-locale: false
+
+  data:
+    web:
+      pageable:
+        default-page-size: 20
+        max-page-size: 100
