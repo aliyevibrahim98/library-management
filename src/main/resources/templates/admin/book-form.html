@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Kitab')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container">
+    <h1 th:text="${heading}">Kitab</h1>
+    <div class="card form">
+        <form th:action="@{${action}}" th:object="${form}" method="post">
+            <label for="isbn">ISBN</label>
+            <input id="isbn" type="text" th:field="*{isbn}">
+            <div class="error" th:if="${#fields.hasErrors('isbn')}" th:errors="*{isbn}"></div>
+            <label for="title">Başlıq</label>
+            <input id="title" type="text" th:field="*{title}">
+            <div class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+            <label for="author">Müəllif</label>
+            <input id="author" type="text" th:field="*{author}">
+            <div class="error" th:if="${#fields.hasErrors('author')}" th:errors="*{author}"></div>
+            <label for="totalCopies">Ümumi nüsxə sayı</label>
+            <input id="totalCopies" type="number" min="0" th:field="*{totalCopies}">
+            <div class="error" th:if="${#fields.hasErrors('totalCopies')}" th:errors="*{totalCopies}"></div>
+            <div class="actions" style="margin-top:22px">
+                <button class="btn" type="submit">Yadda saxla</button>
+                <a class="btn ghost" th:href="@{/admin/books}">Ləğv et</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

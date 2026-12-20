@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('İcarələr')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container">
+    <h1>İcarələr</h1>
+    <p class="sub">Bütün icarələr, yeni icarə yaratmaq və kitabı qaytarmaq.</p>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="card" style="margin-bottom:20px">
+        <form class="toolbar" th:action="@{/admin/loans}" method="post" style="margin:0">
+            <select name="memberId" required>
+                <option value="">Üzv seçin</option>
+                <option th:each="m : ${members}" th:value="${m.id}" th:text="${m.firstName} + ' ' + ${m.lastName}"></option>
+            </select>
+            <select name="bookId" required>
+                <option value="">Kitab seçin</option>
+                <option th:each="b : ${books}" th:value="${b.id}"
+                        th:text="${b.title} + ' (' + ${b.availableCopies} + ')'"></option>
+            </select>
+            <button class="btn" type="submit">İcarə yarat</button>
+        </form>
+    </div>
+
+    <form class="toolbar" th:action="@{/admin/loans}" method="get">
+        <select name="status" onchange="this.form.submit()">
+            <option value="" th:selected="${status == null}">Bütün statuslar</option>
+            <option value="ACTIVE" th:selected="${status != null and status.name() == 'ACTIVE'}">Aktiv</option>
+            <option value="RETURNED" th:selected="${status != null and status.name() == 'RETURNED'}">Qaytarılıb</option>
+        </select>
+    </form>
+
+    <div class="card">
+        <table th:if="${!page.empty}">
+            <thead><tr><th>ID</th><th>Üzv</th><th>Kitab</th><th>Götürülüb</th><th>Qaytarılıb</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="loan : ${page.content}">
+                <td th:text="${loan.id}">1</td>
+                <td th:text="${loan.memberName}">Üzv</td>
+                <td th:text="${loan.bookTitle}">Kitab</td>
+                <td th:text="${loan.borrowedAt}">-</td>
+                <td th:text="${loan.returnedAt}">-</td>
+                <td>
+                    <span th:if="${loan.active}" class="badge active">Aktiv</span>
+                    <span th:if="${!loan.active}" class="badge returned">Qaytarılıb</span>
+                </td>
+                <td>
+                    <form th:if="${loan.active}" th:action="@{/admin/loans/{id}/return(id=${loan.id})}" method="post">
+                        <button class="btn small" type="submit">Qaytar</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="empty" th:if="${page.empty}">İcarə tapılmadı.</div>
+    </div>
+    <div class="pager" th:if="${page.totalPages > 1}">
+        <a th:if="${page.hasPrevious()}" th:href="@{/admin/loans(page=${page.number - 1}, status=${status})}">‹ Əvvəlki</a>
+        <span th:text="${page.number + 1} + ' / ' + ${page.totalPages}">1 / 1</span>
+        <a th:if="${page.hasNext()}" th:href="@{/admin/loans(page=${page.number + 1}, status=${status})}">Növbəti ›</a>
+    </div>
+</main>
+</body>
+</html>

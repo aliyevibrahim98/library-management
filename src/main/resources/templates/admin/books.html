@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Kitab idarəsi')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container">
+    <h1>Kitab idarəsi</h1>
+    <p class="sub">Kitabları əlavə edin, redaktə edin və ya silin.</p>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="toolbar"><a class="btn" th:href="@{/admin/books/new}">+ Yeni kitab</a></div>
+    <div class="card">
+        <table th:if="${!page.empty}">
+            <thead><tr><th>ISBN</th><th>Başlıq</th><th>Müəllif</th><th>Mövcud / Ümumi</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="book : ${page.content}">
+                <td th:text="${book.isbn}">ISBN</td>
+                <td th:text="${book.title}">Başlıq</td>
+                <td th:text="${book.author}">Müəllif</td>
+                <td th:text="${book.availableCopies} + ' / ' + ${book.totalCopies}">0 / 0</td>
+                <td class="actions">
+                    <a class="btn ghost small" th:href="@{/admin/books/{id}/edit(id=${book.id})}">Redaktə</a>
+                    <form th:action="@{/admin/books/{id}/delete(id=${book.id})}" method="post">
+                        <button class="btn danger small" type="submit">Sil</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="empty" th:if="${page.empty}">Hələ kitab yoxdur.</div>
+    </div>
+    <div th:replace="~{fragments/layout :: pager(${page}, '/admin/books')}"></div>
+</main>
+</body>
+</html>

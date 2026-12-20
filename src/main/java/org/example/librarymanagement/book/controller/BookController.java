@@ -13,6 +13,7 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,6 +33,7 @@ public class BookController {
     private final BookService bookService;
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Yeni kitab yarat",
             description = "availableCopies avtomatik totalCopies-ə bərabər olur.")
@@ -59,6 +61,7 @@ public class BookController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Kitabı yenilə",
             description = "totalCopies aktiv icarə sayından az ola bilməz; availableCopies avtomatik yenidən hesablanır.")
     @ApiResponse(responseCode = "200", description = "Yeniləndi")
@@ -70,6 +73,7 @@ public class BookController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Kitabı sil", description = "İcarə tarixçəsi olan kitab silinmir.")
     @ApiResponse(responseCode = "204", description = "Silindi")

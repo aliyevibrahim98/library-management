@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Üzvlər')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container">
+    <h1>Üzvlər</h1>
+    <p class="sub">Üzvlər qeydiyyat zamanı yaranır. Burada redaktə edə və ya (icarə tarixçəsi və hesabı yoxdursa) silə bilərsiniz.</p>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="card">
+        <table th:if="${!page.empty}">
+            <thead><tr><th>ID</th><th>Ad Soyad</th><th>E-poçt</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="member : ${page.content}">
+                <td th:text="${member.id}">1</td>
+                <td th:text="${member.firstName} + ' ' + ${member.lastName}">Ad Soyad</td>
+                <td th:text="${member.email}">email</td>
+                <td class="actions">
+                    <a class="btn ghost small" th:href="@{/admin/members/{id}/edit(id=${member.id})}">Redaktə</a>
+                    <form th:action="@{/admin/members/{id}/delete(id=${member.id})}" method="post">
+                        <button class="btn danger small" type="submit">Sil</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="empty" th:if="${page.empty}">Hələ üzv yoxdur.</div>
+    </div>
+    <div th:replace="~{fragments/layout :: pager(${page}, '/admin/members')}"></div>
+</main>
+</body>
+</html>

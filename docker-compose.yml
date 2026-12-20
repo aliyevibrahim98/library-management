@@ -24,6 +24,9 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/library_management
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
+      JWT_SECRET: docker-dev-secret-change-me-0123456789-abcdef
+      ADMIN_EMAIL: admin@library.az
+      ADMIN_PASSWORD: Admin12345
     ports:
       - "8080:8080"
 

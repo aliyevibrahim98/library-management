@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Qeydiyyat')}"></head>
+<body>
+<div class="auth-wrap">
+    <div class="card auth-card">
+        <h1>Qeydiyyat</h1>
+        <p class="sub" style="text-align:center">Kitabxana üzvü olun</p>
+        <form class="form" style="max-width:none" th:action="@{/register}" th:object="${form}" method="post">
+            <label for="firstName">Ad</label>
+            <input id="firstName" type="text" th:field="*{firstName}">
+            <div class="error" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></div>
+            <label for="lastName">Soyad</label>
+            <input id="lastName" type="text" th:field="*{lastName}">
+            <div class="error" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></div>
+            <label for="email">E-poçt</label>
+            <input id="email" type="text" th:field="*{email}">
+            <div class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+            <label for="password">Parol (minimum 8 simvol)</label>
+            <input id="password" type="password" th:field="*{password}">
+            <div class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+            <button class="btn" style="width:100%; margin-top:20px" type="submit">Qeydiyyatdan keç</button>
+        </form>
+        <p class="muted">Artıq hesabınız var? <a th:href="@{/login}">Daxil olun</a></p>
+    </div>
+</div>
+</body>
+</html>
