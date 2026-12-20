@@ -1,10 +1,12 @@
 package org.example.librarymanagement.loan.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.example.librarymanagement.auth.security.AccessPolicy;
 import org.example.librarymanagement.loan.dto.CreateLoanRequest;
 import org.example.librarymanagement.loan.dto.LoanResponse;
 import org.example.librarymanagement.loan.enums.LoanStatus;
@@ -13,6 +15,8 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -29,8 +33,10 @@ import org.springframework.web.bind.annotation.RestController;
 public class LoanController {
 
     private final LoanService loanService;
+    private final AccessPolicy accessPolicy;
 
     @PostMapping
+    @PreAuthorize("@access.canActAsMember(authentication, #request.memberId())")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Kitab götür",
             description = "Üzv eyni anda maksimum 3 aktiv icarəyə malik ola bilər, eyni kitabdan 1 nüsxə götürə bilər. "
@@ -45,6 +51,7 @@ public class LoanController {
     }
 
     @PostMapping("/{id}/return")
+    @PreAuthorize("@access.canAccessLoan(authentication, #id)")
     @Operation(summary = "Kitabı qaytar",
             description = "Yalnız ACTIVE icarə qaytarıla bilər. availableCopies 1 artır.")
     @ApiResponse(responseCode = "200", description = "Qaytarıldı")
@@ -55,6 +62,7 @@ public class LoanController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("@access.canAccessLoan(authentication, #id)")
     @Operation(summary = "İcarəni ID ilə tap")
     @ApiResponse(responseCode = "200", description = "Tapıldı")
     @ApiResponse(responseCode = "404", description = "RESOURCE_NOT_FOUND")
@@ -64,12 +72,14 @@ public class LoanController {
 
     @GetMapping
     @Operation(summary = "İcarələrin siyahısı (səhifələnmiş)",
-            description = "İstəyə görə memberId və status (ACTIVE, RETURNED) ilə filtr olunur.")
+            description = "İstəyə görə memberId və status (ACTIVE, RETURNED) ilə filtr olunur. "
+                    + "USER yalnız öz icarələrini görür.")
     @ApiResponse(responseCode = "200", description = "Siyahı")
     @ApiResponse(responseCode = "400", description = "Yanlış status dəyəri")
     public Page<LoanResponse> getAll(@RequestParam(required = false) Long memberId,
                                      @RequestParam(required = false) LoanStatus status,
-                                     @ParameterObject Pageable pageable) {
-        return loanService.getAll(memberId, status, pageable);
+                                     @ParameterObject Pageable pageable,
+                                     @Parameter(hidden = true) Authentication authentication) {
+        return loanService.getAll(accessPolicy.effectiveMemberId(authentication, memberId), status, pageable);
     }
 }

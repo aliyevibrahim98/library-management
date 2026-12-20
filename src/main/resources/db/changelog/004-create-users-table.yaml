@@ -1,0 +1,28 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-create-users-table
+      author: library-management
+      changes:
+        - sql:
+            sql: >
+              CREATE TABLE users (
+                  id            BIGSERIAL PRIMARY KEY,
+                  email         VARCHAR(255) NOT NULL,
+                  password_hash VARCHAR(255) NOT NULL,
+                  role          VARCHAR(20)  NOT NULL,
+                  member_id     BIGINT,
+                  CONSTRAINT chk_users_role CHECK (role IN ('ADMIN', 'USER')),
+                  CONSTRAINT fk_users_member FOREIGN KEY (member_id)
+                      REFERENCES members (id) ON DELETE RESTRICT,
+                  CONSTRAINT uq_users_member UNIQUE (member_id),
+                  CONSTRAINT chk_users_member_role CHECK (
+                      (role = 'USER' AND member_id IS NOT NULL)
+                      OR (role = 'ADMIN' AND member_id IS NULL))
+              )
+        - sql:
+            sql: CREATE UNIQUE INDEX uq_users_email_lower ON users (lower(email))
+      rollback:
+        - sql:
+            sql: DROP INDEX uq_users_email_lower
+        - sql:
+            sql: DROP TABLE users

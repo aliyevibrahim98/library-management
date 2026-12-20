@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Kitablar')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container">
+    <h1>Kitablar</h1>
+    <p class="sub">Mövcud kitablara baxın və götürün. Eyni anda maksimum 3 kitab götürə bilərsiniz.</p>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="grid">
+        <div class="card book" th:each="book : ${page.content}">
+            <h3 th:text="${book.title}">Başlıq</h3>
+            <div class="author" th:text="${book.author}">Müəllif</div>
+            <div class="isbn" th:text="'ISBN: ' + ${book.isbn}">ISBN</div>
+            <span th:if="${book.availableCopies > 0}" class="stock in"
+                  th:text="'Mövcud: ' + ${book.availableCopies} + ' / ' + ${book.totalCopies}">Mövcud</span>
+            <span th:if="${book.availableCopies == 0}" class="stock out">Stokda yoxdur</span>
+            <div th:if="${canBorrow}">
+                <span th:if="${borrowedBookIds.contains(book.id)}" class="badge active">Sizdə var</span>
+                <form th:if="${!borrowedBookIds.contains(book.id)}" th:action="@{/books/{id}/borrow(id=${book.id})}" method="post">
+                    <input type="hidden" name="page" th:value="${page.number}">
+                    <button class="btn" type="submit" th:disabled="${book.availableCopies == 0}">Götür</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="empty card" th:if="${page.empty}">Hələ kitab yoxdur.</div>
+    <div th:replace="~{fragments/layout :: pager(${page}, '/books')}"></div>
+</main>
+</body>
+</html>

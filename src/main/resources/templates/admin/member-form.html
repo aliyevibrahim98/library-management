@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Üzv')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container">
+    <h1>Üzvü redaktə et</h1>
+    <div class="card form">
+        <form th:action="@{${action}}" th:object="${form}" method="post">
+            <label for="firstName">Ad</label>
+            <input id="firstName" type="text" th:field="*{firstName}">
+            <div class="error" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></div>
+            <label for="lastName">Soyad</label>
+            <input id="lastName" type="text" th:field="*{lastName}">
+            <div class="error" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></div>
+            <label for="email">E-poçt</label>
+            <input id="email" type="text" th:field="*{email}">
+            <div class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+            <div class="actions" style="margin-top:22px">
+                <button class="btn" type="submit">Yadda saxla</button>
+                <a class="btn ghost" th:href="@{/admin/members}">Ləğv et</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>
